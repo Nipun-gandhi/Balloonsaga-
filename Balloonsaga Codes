@@ -1,0 +1,552 @@
+"use client";
+
+import React, { useState } from 'react';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Calendar, Clock, Users, Heart, Plus, Minus, Check, X, Phone, MessageCircle } from "lucide-react";
+
+const BalloonsagaApp = () => {
+  const [activeTab, setActiveTab] = useState<'customer' | 'decorator'>('customer');
+  const [selectedDecorations, setSelectedDecorations] = useState<string[]>([]);
+  const [selectedColors, setSelectedColors] = useState<string[]>([]);
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null);
+  const [bookings, setBookings] = useState([
+    { id: '1', customer: 'John Doe', date: '2023-06-15', time: '14:00', status: 'pending', remarks: '' },
+    { id: '2', customer: 'Jane Smith', date: '2023-06-16', time: '10:00', status: 'confirmed', remarks: 'Special balloon color requested' },
+  ]);
+  const [timeSlots, setTimeSlots] = useState([
+    { id: '1', time: '09:00 - 11:00', available: true },
+    { id: '2', time: '11:00 - 13:00', available: false },
+    { id: '3', time: '14:00 - 16:00', available: true },
+    { id: '4', time: '16:00 - 18:00', available: true },
+  ]);
+  const [remarkInputs, setRemarkInputs] = useState<Record<string, string>>({});
+
+  // Decoration options
+  const decorationOptions = [
+    { id: 'birthday', name: 'Birthday Decoration', description: 'Special decorations for birthday celebrations' },
+    { id: 'anniversary', name: 'Anniversary Decoration', description: 'Romantic setups for anniversaries' },
+    { id: 'welcome', name: 'Welcome Decoration', description: 'Warm welcome setups for guests' },
+    { id: 'baby-shower', name: 'Baby Shower Decoration', description: 'Sweet decorations for baby showers' },
+    { id: 'arch', name: 'Balloon Arch', description: 'Beautiful arch for entrances' },
+    { id: 'column', name: 'Balloon Column', description: 'Tall decorative columns' },
+    { id: 'centerpiece', name: 'Table Centerpiece', description: 'Centerpieces for tables' },
+    { id: 'numbers', name: 'Number Balloons', description: 'Custom number arrangements' },
+  ];
+
+  // Color options
+  const colorOptions = [
+    { id: 'red', name: 'Red' },
+    { id: 'blue', name: 'Blue' },
+    { id: 'gold', name: 'Gold' },
+    { id: 'silver', name: 'Silver' },
+    { id: 'pink', name: 'Pink' },
+    { id: 'purple', name: 'Purple' },
+  ];
+
+  // Item options
+  const itemOptions = [
+    { id: 'hearts', name: 'Heart Balloons' },
+    { id: 'stars', name: 'Star Balloons' },
+    { id: 'flowers', name: 'Flower Balloons' },
+    { id: 'letters', name: 'Letter Balloons' },
+  ];
+
+  const toggleDecoration = (id: string) => {
+    setSelectedDecorations(prev => 
+      prev.includes(id) 
+        ? prev.filter(item => item !== id) 
+        : [...prev, id]
+    );
+  };
+
+  const toggleColor = (id: string) => {
+    setSelectedColors(prev => 
+      prev.includes(id) 
+        ? prev.filter(item => item !== id) 
+        : [...prev, id]
+    );
+  };
+
+  const toggleItem = (id: string) => {
+    setSelectedItems(prev => 
+      prev.includes(id) 
+        ? prev.filter(item => item !== id) 
+        : [...prev, id]
+    );
+  };
+
+  const handleBooking = () => {
+    if (!selectedTimeSlot) {
+      alert('Please select a time slot');
+      return;
+    }
+    
+    alert(`Booking confirmed for ${selectedTimeSlot}!`);
+  };
+
+  const acceptBooking = (id: string) => {
+    setBookings(prev => 
+      prev.map(booking => 
+        booking.id === id 
+          ? { ...booking, status: 'confirmed' } 
+          : booking
+      )
+    );
+  };
+
+  const cancelBooking = (id: string) => {
+    setBookings(prev => 
+      prev.map(booking => 
+        booking.id === id 
+          ? { ...booking, status: 'cancelled' } 
+          : booking
+      )
+    );
+  };
+
+  const updateRemark = (id: string, remark: string) => {
+    setRemarkInputs(prev => ({ ...prev, [id]: remark }));
+  };
+
+  const saveRemark = (id: string) => {
+    const remark = remarkInputs[id] || '';
+    setBookings(prev => 
+      prev.map(booking => 
+        booking.id === id 
+          ? { ...booking, remarks: remark } 
+          : booking
+      )
+    );
+    alert('Remark saved successfully!');
+  };
+
+  const addTimeSlot = () => {
+    const newSlot = {
+      id: `${timeSlots.length + 1}`,
+      time: 'New Time Slot',
+      available: true
+    };
+    setTimeSlots([...timeSlots, newSlot]);
+  };
+
+  const removeTimeSlot = (id: string) => {
+    setTimeSlots(timeSlots.filter(slot => slot.id !== id));
+  };
+
+  // Multiple fallback methods for WhatsApp
+  const handleWhatsAppClick = () => {
+    const phoneNumber = '9050487357';
+    const message = 'Hello, I would like to inquire about balloon decorations.';
+    
+    // Try multiple URL formats
+    const urls = [
+      `https://wa.me/91${phoneNumber}`, // International format
+      `https://wa.me/+91${phoneNumber}`, // With + prefix
+      `https://api.whatsapp.com/send?phone=91${phoneNumber}&text=${encodeURIComponent(message)}`, // With message
+      `https://web.whatsapp.com/send?phone=91${phoneNumber}&text=${encodeURIComponent(message)}` // Web version
+    ];
+    
+    // Try each URL in sequence until one works
+    let opened = false;
+    for (const url of urls) {
+      try {
+        if (!opened) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+          opened = true;
+        }
+      } catch (e) {
+        console.log(`Failed to open ${url}`);
+      }
+    }
+    
+    // Fallback: Copy number to clipboard and show alert
+    if (!opened) {
+      navigator.clipboard.writeText(phoneNumber).then(() => {
+        alert(`WhatsApp link didn't open automatically. Phone number ${phoneNumber} has been copied to your clipboard. Please open WhatsApp manually and paste the number.`);
+      }).catch(() => {
+        alert(`Please open WhatsApp and message ${phoneNumber} directly.`);
+      });
+    }
+  };
+
+  const handleCallClick = () => {
+    window.open('tel:9050487357', '_blank');
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        <header className="text-center mb-10">
+          <h1 className="text-4xl font-bold text-purple-800 mb-2">Balloonsaga</h1>
+          <p className="text-lg text-purple-600">Create magical moments with our balloon decorations</p>
+        </header>
+
+        {/* Tab Navigation */}
+        <div className="flex justify-center mb-8">
+          <div className="bg-white rounded-full p-1 shadow-md">
+            <Button 
+              variant={activeTab === 'customer' ? 'default' : 'ghost'}
+              className={`rounded-full px-6 ${activeTab === 'customer' ? 'bg-purple-600 text-white' : ''}`}
+              onClick={() => setActiveTab('customer')}
+            >
+              Customer
+            </Button>
+            <Button 
+              variant={activeTab === 'decorator' ? 'default' : 'ghost'}
+              className={`rounded-full px-6 ${activeTab === 'decorator' ? 'bg-purple-600 text-white' : ''}`}
+              onClick={() => setActiveTab('decorator')}
+            >
+              Decorator
+            </Button>
+          </div>
+        </div>
+
+        <main>
+          {activeTab === 'customer' ? (
+            <div className="space-y-8">
+              {/* Decoration Options */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Heart className="text-pink-500" />
+                    Choose Decoration Options
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {decorationOptions.map(option => (
+                      <div 
+                        key={option.id}
+                        className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                          selectedDecorations.includes(option.id)
+                            ? 'border-purple-500 bg-purple-50'
+                            : 'border-gray-200 hover:border-purple-300'
+                        }`}
+                        onClick={() => toggleDecoration(option.id)}
+                      >
+                        <div className="flex items-start">
+                          <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mr-4" />
+                          <div>
+                            <h3 className="font-semibold">{option.name}</h3>
+                            <p className="text-sm text-gray-600">{option.description}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Color Selection */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Heart className="text-pink-500" />
+                    Select Colors
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-3">
+                    {colorOptions.map(color => (
+                      <div
+                        key={color.id}
+                        className={`w-12 h-12 rounded-full cursor-pointer border-2 transition-transform ${
+                          selectedColors.includes(color.id)
+                            ? 'border-purple-600 scale-110'
+                            : 'border-gray-300'
+                        }`}
+                        style={{ backgroundColor: color.id }}
+                        onClick={() => toggleColor(color.id)}
+                        title={color.name}
+                      />
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Item Selection */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Heart className="text-pink-500" />
+                    Add Special Items
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {itemOptions.map(item => (
+                      <div 
+                        key={item.id}
+                        className={`border rounded-lg p-3 text-center cursor-pointer transition-all ${
+                          selectedItems.includes(item.id)
+                            ? 'border-purple-500 bg-purple-50'
+                            : 'border-gray-200 hover:border-purple-300'
+                        }`}
+                        onClick={() => toggleItem(item.id)}
+                      >
+                        <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 mx-auto mb-2" />
+                        <span className="text-sm">{item.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Appointment Booking */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calendar className="text-pink-500" />
+                    Book an Appointment
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="mb-6">
+                    <Label className="block mb-2">Select Date</Label>
+                    <Input type="date" className="max-w-xs" />
+                  </div>
+                  
+                  <div className="mb-6">
+                    <Label className="block mb-2">Available Time Slots</Label>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {timeSlots.filter(slot => slot.available).map(slot => (
+                        <Button
+                          key={slot.id}
+                          variant={selectedTimeSlot === slot.id ? 'default' : 'outline'}
+                          className={`flex items-center justify-center ${
+                            selectedTimeSlot === slot.id ? 'bg-purple-600' : ''
+                          }`}
+                          onClick={() => setSelectedTimeSlot(slot.id)}
+                        >
+                          <Clock className="w-4 h-4 mr-1" />
+                          {slot.time}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="flex-1">
+                      <Label className="block mb-2">Your Name</Label>
+                      <Input placeholder="Enter your name" />
+                    </div>
+                    <div className="flex-1">
+                      <Label className="block mb-2">Phone Number</Label>
+                      <Input placeholder="Enter your phone" />
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6">
+                    <Label className="block mb-2">Special Requests</Label>
+                    <Textarea placeholder="Any special requirements or notes..." rows={3} />
+                  </div>
+                  
+                  <Button 
+                    className="w-full mt-6 bg-purple-600 hover:bg-purple-700"
+                    onClick={handleBooking}
+                  >
+                    Confirm Booking
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Contact Section */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Phone className="text-pink-500" />
+                    Contact Us
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-center">
+                  <p className="mb-4">Need help customizing your decoration? Call or WhatsApp us directly</p>
+                  
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center mb-4">
+                    <Button 
+                      className="bg-green-500 hover:bg-green-600"
+                      onClick={handleWhatsAppClick}
+                    >
+                      <MessageCircle className="w-5 h-5 mr-2" />
+                      WhatsApp Us
+                    </Button>
+                    
+                    <Button 
+                      className="bg-purple-600 hover:bg-purple-700"
+                      onClick={handleCallClick}
+                    >
+                      <Phone className="w-5 h-5 mr-2" />
+                      Call: 9050487357
+                    </Button>
+                  </div>
+                  
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+                    <p className="font-medium">WhatsApp not working?</p>
+                    <p>Save our number: <span className="font-bold">9050487357</span> in your contacts and message us directly</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {/* Manage Bookings */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="text-pink-500" />
+                    Manage Bookings
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {bookings.map(booking => (
+                      <div 
+                        key={booking.id} 
+                        className="border rounded-lg p-5"
+                      >
+                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                          <div>
+                            <h3 className="font-semibold text-lg">{booking.customer}</h3>
+                            <p className="text-sm text-gray-600">
+                              {booking.date} at {booking.time}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                              booking.status === 'confirmed' 
+                                ? 'bg-green-100 text-green-800' 
+                                : booking.status === 'cancelled'
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-yellow-100 text-yellow-800'
+                            }`}>
+                              {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        {booking.remarks && (
+                          <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+                            <p className="text-sm text-blue-800">
+                              <span className="font-medium">Remarks:</span> {booking.remarks}
+                            </p>
+                          </div>
+                        )}
+                        
+                        <div className="flex flex-col sm:flex-row gap-3">
+                          {booking.status === 'pending' && (
+                            <>
+                              <Button 
+                                size="sm" 
+                                className="bg-green-600 hover:bg-green-700"
+                                onClick={() => acceptBooking(booking.id)}
+                              >
+                                <Check className="w-4 h-4 mr-1" />
+                                Accept
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="destructive"
+                                onClick={() => cancelBooking(booking.id)}
+                              >
+                                <X className="w-4 h-4 mr-1" />
+                                Cancel
+                              </Button>
+                            </>
+                          )}
+                          
+                          <div className="flex-1 flex flex-col sm:flex-row gap-2">
+                            <Input
+                              placeholder="Add remarks for customer"
+                              value={remarkInputs[booking.id] || ''}
+                              onChange={(e) => updateRemark(booking.id, e.target.value)}
+                              className="flex-1"
+                            />
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => saveRemark(booking.id)}
+                            >
+                              Save Remark
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Manage Time Slots */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="text-pink-500" />
+                    Manage Time Slots
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="mb-4 flex justify-between items-center">
+                    <h3 className="font-semibold">Available Time Slots</h3>
+                    <Button 
+                      size="sm" 
+                      className="bg-purple-600 hover:bg-purple-700"
+                      onClick={addTimeSlot}
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Add Slot
+                    </Button>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {timeSlots.map(slot => (
+                      <div 
+                        key={slot.id} 
+                        className="border rounded-lg p-3 flex justify-between items-center"
+                      >
+                        <div className="flex items-center">
+                          <div className={`w-3 h-3 rounded-full mr-3 ${
+                            slot.available ? 'bg-green-500' : 'bg-red-500'
+                          }`}></div>
+                          <span>{slot.time}</span>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => removeTimeSlot(slot.id)}
+                        >
+                          <Minus className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-6">
+                    <Label className="block mb-2">Add New Time Slot</Label>
+                    <div className="flex gap-2">
+                      <Input type="time" className="max-w-[120px]" />
+                      <span className="self-center">to</span>
+                      <Input type="time" className="max-w-[120px]" />
+                      <Button className="bg-purple-600 hover:bg-purple-700">
+                        Add
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </main>
+
+        <footer className="mt-12 text-center text-gray-600 text-sm">
+          <p>© {new Date().getFullYear()} Balloonsaga. All rights reserved.</p>
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+export default BalloonsagaApp;
